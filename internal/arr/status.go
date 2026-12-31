@@ -6,7 +6,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/Silo-Server/silo-plugin-sdk/pkg/pluginsdk/httpclient"
+	"github.com/prairie-server/prairie-plugin-sdk/pkg/pluginsdk/httpclient"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )

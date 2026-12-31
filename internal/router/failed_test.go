@@ -6,12 +6,12 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	pluginv1 "github.com/Silo-Server/silo-plugin-sdk/pkg/pluginproto/silo/plugin/v1"
+	pluginv1 "github.com/prairie-server/prairie-plugin-sdk/pkg/pluginproto/prairie/plugin/v1"
 	"google.golang.org/protobuf/types/known/structpb"
 )
 
 // A failed download that Radarr will not replace fails its target with the
-// failure as the message, so Silo marks the request failed and an admin can
+// failure as the message, so Prairie marks the request failed and an admin can
 // retry it. One Radarr replaces, or whose settings cannot be read, keeps its
 // target queued, and neither drops the other targets from the response.
 func TestCheckStatusReportsFailedDownloads(t *testing.T) {
@@ -83,7 +83,7 @@ func TestCheckStatusReportsFailedDownloads(t *testing.T) {
 	}
 }
 
-// A title deleted from Sonarr or Radarr after Silo sent it 404s on every
+// A title deleted from Sonarr or Radarr after Prairie sent it 404s on every
 // check from then on, so its target fails with a message that says so and
 // the request can be retried or closed. Any other error stays skipped as
 // transient and leaves the target as it was.

@@ -1,5 +1,5 @@
 // Package arr contains the Sonarr/Radarr fulfillment logic, relocated from the
-// silo-server host. It depends only on plugin-local types; config arrives from
+// prairie-server host. It depends only on plugin-local types; config arrives from
 // the host per call as a parsed Instance.
 //
 // Field shapes deliberately mirror the host's mediarequests types (rather than

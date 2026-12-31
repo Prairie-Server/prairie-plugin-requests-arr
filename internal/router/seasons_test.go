@@ -8,7 +8,7 @@ import (
 	"slices"
 	"testing"
 
-	pluginv1 "github.com/Silo-Server/silo-plugin-sdk/pkg/pluginproto/silo/plugin/v1"
+	pluginv1 "github.com/prairie-server/prairie-plugin-sdk/pkg/pluginproto/prairie/plugin/v1"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/structpb"
@@ -95,8 +95,8 @@ func TestDescriptorSeasonsOnlyApplyToSeries(t *testing.T) {
 	}
 }
 
-// A slow second connection must not discard the first target or cause Silo
-// to submit its searches again. With no successful target Silo can retry.
+// A slow second connection must not discard the first target or cause Prairie
+// to submit its searches again. With no successful target Prairie can retry.
 func TestFulfillDatedSeasonsPreservesSuccessfulTier(t *testing.T) {
 	const series = `{"id":24,"tvdbId":42,"monitored":true,"seasons":[{"seasonNumber":1,"monitored":true},{"seasonNumber":2,"monitored":true}]}`
 	var searches []int

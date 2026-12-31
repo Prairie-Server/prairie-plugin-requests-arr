@@ -109,7 +109,7 @@ func TestSubmitSeriesSendsMetadataLanguageOnSonarrV5(t *testing.T) {
 }
 
 // A preference Sonarr cannot report must not quietly add the series in
-// English: the submission fails and Silo retries it.
+// English: the submission fails and Prairie retries it.
 func TestSubmitSeriesFailsWhenPreferredLanguageUnreadable(t *testing.T) {
 	f := &fakeSonarrV5{t: t}
 	err := submitV5Series(t, f, nil)
