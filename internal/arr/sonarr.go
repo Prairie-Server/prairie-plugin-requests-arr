@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Silo-Server/silo-plugin-sdk/pkg/pluginsdk/httpclient"
+	"github.com/prairie-server/prairie-plugin-sdk/pkg/pluginsdk/httpclient"
 )
 
 // SeriesMonitorPolicies are the Sonarr v4 addOptions.monitor values a

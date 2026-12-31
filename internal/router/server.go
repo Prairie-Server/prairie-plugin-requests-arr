@@ -8,13 +8,13 @@ import (
 	"strings"
 	"time"
 
-	pluginv1 "github.com/Silo-Server/silo-plugin-sdk/pkg/pluginproto/silo/plugin/v1"
-	"github.com/Silo-Server/silo-plugin-sdk/pkg/pluginsdk/httpclient"
+	pluginv1 "github.com/prairie-server/prairie-plugin-sdk/pkg/pluginproto/prairie/plugin/v1"
+	"github.com/prairie-server/prairie-plugin-sdk/pkg/pluginsdk/httpclient"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
-	"github.com/Silo-Community/silo-plugins-requests-arr/internal/arr"
+	"github.com/prairie-server/prairie-plugin-requests-arr/internal/arr"
 )
 
 // Server implements the request_router.v1 RPCs over the plugin-local arr
@@ -122,7 +122,7 @@ func (s *Server) Fulfill(ctx context.Context, req *pluginv1.FulfillRequest) (*pl
 		}
 		targets = append(targets, t)
 	}
-	// Silo retries a failed call as a unit. Once any target succeeded,
+	// Prairie retries a failed call as a unit. Once any target succeeded,
 	// keep its ID and report the other tier separately, as routed calls do.
 	if pending != nil && !queued {
 		return nil, status.Error(codes.Unavailable, pending.Error())

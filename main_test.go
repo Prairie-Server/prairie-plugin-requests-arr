@@ -4,10 +4,10 @@ import (
 	"slices"
 	"testing"
 
-	pluginv1 "github.com/Silo-Server/silo-plugin-sdk/pkg/pluginproto/silo/plugin/v1"
-	publicmanifest "github.com/Silo-Server/silo-plugin-sdk/pkg/pluginsdk/manifest"
+	pluginv1 "github.com/prairie-server/prairie-plugin-sdk/pkg/pluginproto/prairie/plugin/v1"
+	publicmanifest "github.com/prairie-server/prairie-plugin-sdk/pkg/pluginsdk/manifest"
 
-	"github.com/Silo-Community/silo-plugins-requests-arr/internal/arr"
+	"github.com/prairie-server/prairie-plugin-requests-arr/internal/arr"
 )
 
 func TestAdminFormLayout(t *testing.T) {
@@ -59,7 +59,7 @@ func TestEmbeddedManifestLoads(t *testing.T) {
 	if err != nil {
 		t.Fatalf("LoadWithChecksum: %v", err)
 	}
-	if m.GetPluginId() != "silo.requests.arr" {
+	if m.GetPluginId() != "prairie.requests.arr" {
 		t.Fatalf("plugin_id = %q", m.GetPluginId())
 	}
 	if len(m.GetCapabilities()) != 1 || m.GetCapabilities()[0].GetType() != "request_router.v1" {

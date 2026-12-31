@@ -11,7 +11,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/Silo-Server/silo-plugin-sdk/pkg/pluginsdk/httpclient"
+	"github.com/prairie-server/prairie-plugin-sdk/pkg/pluginsdk/httpclient"
 )
 
 // Season requests name seasons as the host numbers them (TMDB), and Sonarr

@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"strconv"
 
-	"github.com/Silo-Server/silo-plugin-sdk/pkg/pluginsdk/httpclient"
+	"github.com/prairie-server/prairie-plugin-sdk/pkg/pluginsdk/httpclient"
 )
 
 type RootFolderResource struct {
@@ -203,7 +203,7 @@ func isNotFound(err error) bool {
 }
 
 // removedStatus fails a target whose title the service no longer has: someone
-// deleted it there after Silo sent it, and every later check would 404 the
+// deleted it there after Prairie sent it, and every later check would 404 the
 // same way. Failing it lets an admin retry, which submits the title again, or
 // close the request; skipping it would leave the target queued forever.
 func removedStatus(kind string, externalID int, item string) FulfillmentStatus {

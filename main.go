@@ -1,13 +1,13 @@
-// Command silo-plugins-requests-arr implements the Silo request_router.v1
+// Command prairie-plugin-requests-arr implements the Prairie request_router.v1
 // capability for multi-instance Sonarr/Radarr.
 package main
 
 import (
 	_ "embed"
 
-	"github.com/Silo-Server/silo-plugin-sdk/pkg/pluginsdk/runtime"
+	"github.com/prairie-server/prairie-plugin-sdk/pkg/pluginsdk/runtime"
 
-	"github.com/Silo-Community/silo-plugins-requests-arr/internal/router"
+	"github.com/prairie-server/prairie-plugin-requests-arr/internal/router"
 )
 
 var version string

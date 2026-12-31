@@ -1,25 +1,25 @@
-# Silo Requests: Sonarr / Radarr
+# Prairie Requests: Sonarr / Radarr
 
-A Silo host plugin that fulfills Silo content requests (movies and series)
+A Prairie host plugin that fulfills Prairie content requests (movies and series)
 against one or more Sonarr/Radarr instances. It implements the
-`request_router.v1` capability defined in the Silo plugin SDK, letting Silo
+`request_router.v1` capability defined in the Prairie plugin SDK, letting Prairie
 route an approved request to the correct instance (HD vs. 4K, anime overrides,
 per-instance root folder / quality profile / tags) and trigger the add + search.
 
 The plugin is stateless: it stores nothing. All credentials and per-connection
 configuration (service endpoint, API key, root folder, quality profile, tags,
-default/4K/anime flags, etc.) are supplied by the Silo host on every call.
+default/4K/anime flags, etc.) are supplied by the Prairie host on every call.
 
 ## Season requests
 
-The plugin declares `supports_seasons`, so Silo can send it a series request
+The plugin declares `supports_seasons`, so Prairie can send it a series request
 that names seasons, including a request for the seasons a series in the
 library is missing.
 
-Silo uses TMDB season numbers. Sonarr sometimes splits one TMDB season
+Prairie uses TMDB season numbers. Sonarr sometimes splits one TMDB season
 across several seasons or groups several into one.
 
-When Silo supplies a first air date and episode count, the plugin looks for
+When Prairie supplies a first air date and episode count, the plugin looks for
 the premiere on that date, then the following day, then the previous day
 if that episode starts a Sonarr season. Without a match or both pieces of
 information, it uses the season number. Specials always use season 0.
@@ -30,12 +30,12 @@ request covers a full Sonarr season. For part of a season, it monitors
 only the matched episodes and searches for those still missing. For
 example, if a 60-episode request spans three Sonarr seasons of 24 episodes,
 the plugin selects the first two seasons and the first 12 episodes of
-the third. People still request seasons in Silo.
+the third. People still request seasons in Prairie.
 
 - For a new series, the plugin leaves future seasons unmonitored. When
   matching by date, it waits up to 20 seconds for Sonarr to finish adding
   the series before it sets monitoring and runs any searches.
-- If Sonarr is still adding the series and no target succeeded, Silo can
+- If Sonarr is still adding the series and no target succeeded, Prairie can
   retry the submission. When another quality already succeeded, an admin
   may need to retry the failed quality.
 - Existing series keep their other monitoring settings. The plugin skips
@@ -59,7 +59,7 @@ settings.
 - A season pack counts once, although Sonarr lists it under every episode.
 - A season request counts only downloads for the selected seasons and episodes.
 - While any of a request's downloads has no known size yet, the size and bytes
-  left are reported as 0, so Silo shows no percentage rather than an
+  left are reported as 0, so Prairie shows no percentage rather than an
   overstated one.
 - While any of a request's downloads has failed, no progress is reported for
   it.
@@ -68,13 +68,13 @@ settings.
 
 When Sonarr or Radarr reports one of a request's downloads as failed, the
 plugin reads the service's Redownload Failed setting (Settings > Download
-Clients > Failed Download Handling) to decide what Silo should do.
+Clients > Failed Download Handling) to decide what Prairie should do.
 
 - With it on, the default, the service blocklists the release and searches
   for another, so the request stays in progress, with a message that the
   download failed and the service is looking for another release.
 - With it off, nothing fetches the title again, so the plugin reports that
-  server's part of the request as failed, with the reason. Silo marks the
+  server's part of the request as failed, with the reason. Prairie marks the
   request failed, and an admin can retry it.
 - When the setting cannot be read, the plugin treats it as on, so a
   transient error never fails a request.
@@ -95,8 +95,8 @@ it.
   English.
 - The admin form lists Sonarr's preferred language first and fills an empty
   choice with it.
-- If Sonarr's preferred language cannot be read, the add fails and Silo
-  retries it, rather than adding the series in English.
+- If Sonarr's preferred language cannot be read, the add fails rather than
+  adding the series in English.
 - A series Sonarr already has keeps its language.
 - Sonarr v4 has no per-series language: the setting offers no choices there
   and the plugin sends none.
@@ -111,16 +111,15 @@ This produces a `plugin` binary. Use `make build-all` to cross-compile the
 release matrix (linux/amd64, linux/arm64, darwin/arm64, freebsd/amd64,
 freebsd/arm64) into `dist/`.
 
-## Community maintenance
+## Support
 
-This is an approved community plugin maintained in the
-[`Silo-Community`](https://github.com/Silo-Community) organization. Use
-[GitHub Issues](https://github.com/Silo-Community/silo-plugins-requests-arr/issues)
+Use
+[GitHub Issues](https://github.com/prairie-server/prairie-plugin-requests-arr/issues)
 for support and bug reports. Security reports should follow
 [`SECURITY.md`](SECURITY.md).
 
 The plugin consumes the published
-[`silo-plugin-sdk`](https://github.com/Silo-Server/silo-plugin-sdk); CI rejects
+[`prairie-plugin-sdk`](https://github.com/prairie-server/prairie-plugin-sdk); CI rejects
 machine-local SDK replacement directives.
 
 ## Releases
