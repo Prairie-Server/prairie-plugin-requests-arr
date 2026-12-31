@@ -95,8 +95,8 @@ it.
   English.
 - The admin form lists Sonarr's preferred language first and fills an empty
   choice with it.
-- If Sonarr's preferred language cannot be read, the add fails and Prairie
-  retries it, rather than adding the series in English.
+- If Sonarr's preferred language cannot be read, the add fails rather than
+  adding the series in English.
 - A series Sonarr already has keeps its language.
 - Sonarr v4 has no per-series language: the setting offers no choices there
   and the plugin sends none.

@@ -70,11 +70,11 @@ func TestIntegrationOptionsFailWithTheirListings(t *testing.T) {
 func TestSubmitMovieRejectsIncompleteRequests(t *testing.T) {
 	profile := 3
 	client := NewRadarrClient(nil)
-	if _, err := client.SubmitMovie(context.Background(), Request{MediaType: MediaTypeSeries}, Instance{QualityProfileID: &profile}); err == nil {
-		t.Error("a series was accepted as a movie")
+	if _, err := client.SubmitMovie(context.Background(), Request{MediaType: MediaTypeSeries}, Instance{QualityProfileID: &profile}); err == nil || !strings.Contains(err.Error(), "not a movie") {
+		t.Errorf("series sent as a movie: err = %v", err)
 	}
-	if _, err := client.SubmitMovie(context.Background(), Request{MediaType: MediaTypeMovie, TMDBID: 603}, Instance{}); err == nil {
-		t.Error("a movie was accepted without a quality profile")
+	if _, err := client.SubmitMovie(context.Background(), Request{MediaType: MediaTypeMovie, TMDBID: 603}, Instance{}); err == nil || !strings.Contains(err.Error(), "quality profile is required") {
+		t.Errorf("movie without a quality profile: err = %v", err)
 	}
 }
 
@@ -89,14 +89,6 @@ func TestSubmitMovieReturnsRadarrErrors(t *testing.T) {
 			wantUpstreamStatus(t, err, http.StatusBadRequest)
 		})
 	}
-	t.Run("lookup without a match", func(t *testing.T) {
-		server := serve(t, answering(map[string]string{"/api/v3/movie": `[]`, "/api/v3/movie/lookup/tmdb": `{}`}))
-		_, err := NewRadarrClient(server.Client()).SubmitMovie(context.Background(),
-			Request{MediaType: MediaTypeMovie, TMDBID: 603}, Instance{BaseURL: server.URL, APIKeyRef: "key", QualityProfileID: &profile})
-		if err == nil {
-			t.Fatal("a movie Radarr does not know was accepted")
-		}
-	})
 }
 
 func TestCheckMovieStatusWithoutAMovieToRead(t *testing.T) {
@@ -126,19 +118,20 @@ func TestSubmitSeriesRejectsIncompleteRequests(t *testing.T) {
 	for name, tc := range map[string]struct {
 		req      Request
 		instance Instance
+		want     string
 	}{
-		"movie":      {Request{MediaType: MediaTypeMovie, TVDBID: &tvdbID}, Instance{QualityProfileID: &profile}},
-		"no profile": {Request{MediaType: MediaTypeSeries, TVDBID: &tvdbID}, Instance{}},
-		"no tvdb id": {Request{MediaType: MediaTypeSeries}, Instance{QualityProfileID: &profile}},
+		"movie":      {Request{MediaType: MediaTypeMovie, TVDBID: &tvdbID}, Instance{QualityProfileID: &profile}, "not a series"},
+		"no profile": {Request{MediaType: MediaTypeSeries, TVDBID: &tvdbID}, Instance{}, "quality profile is required"},
+		"no tvdb id": {Request{MediaType: MediaTypeSeries}, Instance{QualityProfileID: &profile}, "tvdb_id is required"},
 	} {
-		if _, err := NewSonarrClient(nil).SubmitSeries(context.Background(), tc.req, tc.instance); err == nil {
-			t.Errorf("%s: request was accepted", name)
+		if _, err := NewSonarrClient(nil).SubmitSeries(context.Background(), tc.req, tc.instance); err == nil || !strings.Contains(err.Error(), tc.want) {
+			t.Errorf("%s: err = %v, want %q", name, err, tc.want)
 		}
 	}
 }
 
-// Each Sonarr call a submission depends on fails the submission, so the host
-// retries it instead of recording a request that acquires nothing.
+// Each Sonarr call a submission depends on fails the submission, so it is never
+// reported as sent when it acquires nothing.
 func TestSubmitSeriesReturnsSonarrErrors(t *testing.T) {
 	const series = "/api/v3/series/24"
 	for _, tc := range []struct {

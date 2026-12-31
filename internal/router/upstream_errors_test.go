@@ -6,9 +6,11 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"reflect"
+	"strings"
 	"testing"
 
 	pluginv1 "github.com/prairie-server/prairie-plugin-sdk/pkg/pluginproto/prairie/plugin/v1"
+	"github.com/prairie-server/prairie-plugin-sdk/pkg/pluginsdk/httpclient"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
@@ -27,6 +29,12 @@ func detectableOnly(t *testing.T, appName string) *httptest.Server {
 	}))
 	t.Cleanup(srv.Close)
 	return srv
+}
+
+// listingFailed reports whether err is detectableOnly's answer to a listing.
+func listingFailed(err error) bool {
+	var upstream *httpclient.StatusError
+	return errors.As(err, &upstream) && upstream.StatusCode == http.StatusInternalServerError
 }
 
 func TestConfigNumbersAcceptEveryEncoding(t *testing.T) {
@@ -58,15 +66,15 @@ func TestOptionsFailWhenServiceIsDetectedButListingFails(t *testing.T) {
 	for _, app := range []string{"Sonarr", "Radarr"} {
 		t.Run(app, func(t *testing.T) {
 			conn := connTo(t, detectableOnly(t, app).URL, "")
-			if _, err := New().ListConfigOptions(context.Background(), &pluginv1.ListConfigOptionsRequest{Connection: conn}); err == nil {
-				t.Error("ListConfigOptions succeeded, want the listing error")
+			if _, err := New().ListConfigOptions(context.Background(), &pluginv1.ListConfigOptionsRequest{Connection: conn}); !listingFailed(err) {
+				t.Errorf("ListConfigOptions error = %v, want the listing's 500", err)
 			}
 			resp, err := New().TestConnection(context.Background(), &pluginv1.TestConnectionRequest{Connection: conn})
 			if err != nil {
 				t.Fatalf("TestConnection: %v", err)
 			}
-			if resp.GetOk() || resp.GetMessage() == "" {
-				t.Errorf("TestConnection = %+v, want a failure with a message", resp)
+			if resp.GetOk() || !strings.Contains(resp.GetMessage(), "500") {
+				t.Errorf("TestConnection = %+v, want the listing's 500", resp)
 			}
 		})
 	}
